@@ -39,7 +39,6 @@ const perform = async (z, bundle) => {
     );
   }
 
-  // NEW: guard against a 2xx response with no/empty body
   if (!response.data || typeof response.data !== 'object') {
     throw new z.errors.Error(
       'ProofHub returned an empty or invalid response body.',
@@ -48,36 +47,78 @@ const perform = async (z, bundle) => {
     );
   }
 
-  return {
-    id: `pending-${Date.now()}`,
-    status: response.data.status ?? 'unknown',
-    message: response.data.message ?? '',
-    title: bundle.inputData.title,
-    description: bundle.inputData.description,
-  };
+  return response.data;
 };
 
 module.exports = {
   key: 'create_task',
   noun: 'Task',
+
   display: {
     label: 'Create Task',
     description: 'Create a new task in ProofHub.',
   },
+
   operation: {
     inputFields: [
-      { key: 'wsid', label: 'Workspace', type: 'string', required: true, dynamic: 'workspacesList.id.name', altersDynamicFields: true },
-      { key: 'project_id', label: 'Project', type: 'string', required: true, dynamic: 'ProjectsList.id.name' },
-      { key: 'title', label: 'Task Title', type: 'string', required: true },
-      { key: 'description', label: 'Description', type: 'text', required: false },
+      {
+        key: 'wsid',
+        label: 'Workspace',
+        type: 'string',
+        required: true,
+        dynamic: 'workspacesList.id.name',
+        altersDynamicFields: true,
+      },
+      {
+        key: 'project_id',
+        label: 'Project',
+        type: 'string',
+        required: true,
+        dynamic: 'ProjectsList.id.name',
+      },
+      {
+        key: 'title',
+        label: 'Task Title',
+        type: 'string',
+        required: true,
+      },
+      {
+        key: 'description',
+        label: 'Description',
+        type: 'text',
+        required: false,
+      },
     ],
+
     perform,
+
     sample: {
-      id: 'pending-sample',
-      status: 'accepted',
-      message: 'Task creation request received and is being processed.',
-      title: 'Sample Task',
-      description: 'Sample description',
+      id: 323714010,
+      task_id: '28512',
+      name: 'sushant-channel created Samriti Sharma',
+      description: 'sushant-channelndjfkhdjkfhsdjk',
+      start_at: null,
+      due_at: null,
+      estimated_minutes: null,
+      logged_minutes: 0,
+      tags: [],
+      priority: 'normal',
+      progress: 0,
+      completed: false,
+      completed_at: null,
+      assignee: null,
+      subtasks_count: 0,
+      comments_count: 0,
+      attachments: [],
+      section: {
+        id: 2138214207,
+        name: 'Section 1',
+      },
+      project: {
+        id: 1283849675,
+        name: 'New project',
+        color: '#EF4444',
+      },
     },
   },
 };

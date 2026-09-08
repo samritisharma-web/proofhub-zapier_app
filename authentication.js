@@ -18,8 +18,8 @@ const getAccessToken = async (z, bundle) => {
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: {
-      client_id: bundle.environment.CLIENT_ID,
-      client_secret: bundle.environment.CLIENT_SECRET,
+      client_id: process.env.CLIENT_ID,
+      client_secret: process.env.CLIENT_SECRET,
       grant_type: 'authorization_code',
       code: bundle.inputData.code,
       redirect_uri: bundle.inputData.redirect_uri,
@@ -57,8 +57,8 @@ const refreshAccessToken = async (z, bundle) => {
       'Content-Type': 'application/x-www-form-urlencoded',
     },
     body: {
-      client_id: bundle.environment.CLIENT_ID,
-      client_secret: bundle.environment.CLIENT_SECRET,
+      client_id: process.env.CLIENT_ID,
+      client_secret: process.env.CLIENT_SECRET,
       grant_type: 'refresh_token',
       refresh_token: bundle.authData.refresh_token,
     },
