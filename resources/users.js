@@ -9,14 +9,33 @@ const listUsers = async (z, bundle) => {
       wsid: bundle.inputData.wsid,
     },
   });
-  return response.data.data.map((u) => ({ id: u.id, name: u.name || u.email }));
+
+  return response.data.original.map((u) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+  }));
 };
 
 module.exports = {
   key: 'users',
   noun: 'User',
+
   list: {
-    display: { label: 'New User', description: 'Lists workspace users for dropdown.', hidden: true },
-    operation: { perform: listUsers, sample: { id: 1, name: 'Sample User' } },
+    display: {
+      label: 'New User',
+      description: 'Lists workspace users for dropdown.',
+      hidden: true,
+    },
+
+    operation: {
+      perform: listUsers,
+
+      sample: {
+        id: 5099,
+        name: 'abc15',
+        email: 'abc15@yopmail.com',
+      },
+    },
   },
 };

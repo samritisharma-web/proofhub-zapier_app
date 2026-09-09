@@ -1,3 +1,5 @@
+'use strict';
+
 const listProjects = async (z, bundle) => {
   const response = await z.request({
     url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/search',
@@ -25,6 +27,7 @@ module.exports = {
     display: {
       label: 'New Project in resource',
       description: 'Lists projects for dropdown.',
+      hidden: true,
     },
     operation: {
       perform: listProjects,

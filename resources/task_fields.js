@@ -33,6 +33,7 @@ module.exports = {
         display: {
             label: 'Task Fields in resource',
             description: 'Returns the fields available for a task.',
+            hidden: true,
         },
 
         operation: {
