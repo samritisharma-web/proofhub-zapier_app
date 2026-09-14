@@ -1,5 +1,7 @@
 'use strict';
 
+const handleRateLimit = require('../utils/handleRateLimit');
+
 const listWorkspaces = async (z, bundle) => {
   const response = await z.request({
     url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/search',
@@ -8,6 +10,9 @@ const listWorkspaces = async (z, bundle) => {
       type: 'workspaces',
     },
   });
+
+  // IMPORTANT: handle 429 BEFORE throwForStatus()
+  handleRateLimit(z, response);
 
   response.throwForStatus();
 

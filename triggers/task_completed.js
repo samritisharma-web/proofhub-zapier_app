@@ -93,11 +93,7 @@ const perform = async (z, bundle) => {
 
   z.console.log('RAW WEBHOOK DATA:', JSON.stringify(raw));
 
-  const shaped = shapeTask(raw);
-
-  z.console.log('SHAPED TASK DATA:', JSON.stringify(shaped));
-
-  return [shaped];
+  return [raw];
 };
 
 const performList = async (z, bundle) => {

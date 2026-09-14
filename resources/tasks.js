@@ -1,5 +1,5 @@
 'use strict';
-
+const handleRateLimit = require('../utils/handleRateLimit');
 const listTasks = async (z, bundle) => {
   const response = await z.request({
     url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/search',
@@ -12,6 +12,8 @@ const listTasks = async (z, bundle) => {
       task_id: bundle.inputData.task_id,
     },
   });
+
+  handleRateLimit(z, response);
 
   return response.data.original.map((task) => ({
     // Zapier internal ID

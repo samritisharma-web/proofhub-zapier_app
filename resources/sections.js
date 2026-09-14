@@ -1,5 +1,5 @@
 'use strict';
-
+const handleRateLimit = require('../utils/handleRateLimit');
 const listSections = async (z, bundle) => {
   z.console.log(
     'SECTION INPUT:',
@@ -21,6 +21,7 @@ const listSections = async (z, bundle) => {
     'SECTION RESPONSE:',
     JSON.stringify(response.data)
   );
+  handleRateLimit(z, response);
 
   // Backend wraps the payload as { headers, original, exception }.
   // Fall back to other common shapes in case the API response format changes.

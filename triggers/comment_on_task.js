@@ -37,28 +37,84 @@ const performUnsubscribe = async (z, bundle) => {
 const shapeComment = (raw = {}) => {
   const item = raw.item_json || {};
 
-  const rawId = raw.item_id != null ? raw.item_id : raw.id;
+  const commentId = raw.item_id != null ? raw.item_id : raw.id;
+
+  const workspaceId =
+    raw.wsid != null
+      ? raw.wsid
+      : raw.workspace_id != null
+        ? raw.workspace_id
+        : undefined;
+
+  const taskId =
+    raw.task_id != null
+      ? raw.task_id
+      : raw.task?.id != null
+        ? raw.task.id
+        : undefined;
+
+  const userId =
+    raw.user_id != null
+      ? raw.user_id
+      : raw.action_by != null
+        ? raw.action_by
+        : raw.created_by?.id != null
+          ? raw.created_by.id
+          : undefined;
+
+  const decodeHtmlToText = (html = '') => {
+    return html
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n')
+      .replace(/<[^>]*>/g, '')
+      .trim();
+  };
 
   return {
     ...raw,
     ...item,
 
-    id: rawId != null ? String(rawId) : undefined,
-    comment_id: rawId != null ? String(rawId) : undefined,
-    comment:
-      item.comment || item.content || item.text || '(no comment text provided by ProofHub)',
+    id: commentId != null ? String(commentId) : undefined,
+    comment_id: commentId != null ? String(commentId) : undefined,
 
-    wsid: raw.wsid != null ? String(raw.wsid) : undefined,
-    project_id: raw.project_id != null ? String(raw.project_id) : undefined,
+    comment: decodeHtmlToText(
+      raw.comment ||
+      item.comment ||
+      raw.content ||
+      item.content ||
+      raw.text ||
+      item.text ||
+      ''
+    ),
 
-    task_id: raw.task_id != null ? String(raw.task_id) : undefined,
+    wsid: workspaceId != null ? String(workspaceId) : undefined,
 
-    user_id: raw.action_by != null ? String(raw.action_by) : undefined,
+    workspace_id:
+      workspaceId != null ? String(workspaceId) : undefined,
 
-    created_at: raw.last_activity_at || raw.created_at || undefined,
+    project_id:
+      raw.project_id != null ? String(raw.project_id) : undefined,
+
+    task_id:
+      taskId != null ? String(taskId) : undefined,
+
+    user_id:
+      userId != null ? String(userId) : undefined,
+
+    created_at:
+      raw.created_at ||
+      raw.last_activity_at ||
+      undefined,
+
+    updated_at:
+      raw.updated_at || undefined,
   };
 };
-
 const perform = async (z, bundle) => {
   const raw = bundle.cleanedRequest || {};
 

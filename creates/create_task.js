@@ -1,53 +1,19 @@
 'use strict';
 
+const { requestAction } = require('../utils/api');
+
 const perform = async (z, bundle) => {
-  let response;
-
-  try {
-    response = await z.request({
-      url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/action',
-      method: 'POST',
-      body: {
-        action: 'create_task',
-        wsid: bundle.inputData.wsid,
-        project_id: bundle.inputData.project_id,
-        title: bundle.inputData.title,
-        description: bundle.inputData.description,
-      },
-    });
-  } catch (err) {
-    throw new z.errors.Error(
-      `Request to ProofHub failed: ${err.message}`,
-      'RequestError',
-      err.status || 500
-    );
-  }
-
-  if (!response || !response.status) {
-    throw new z.errors.Error(
-      'No response received from ProofHub.',
-      'NoResponseError',
-      500
-    );
-  }
-
-  if (response.status >= 400) {
-    throw new z.errors.Error(
-      response.data?.error || 'Failed to create task.',
-      'CreateTaskError',
-      response.status
-    );
-  }
-
-  if (!response.data || typeof response.data !== 'object') {
-    throw new z.errors.Error(
-      'ProofHub returned an empty or invalid response body.',
-      'InvalidResponseError',
-      response.status
-    );
-  }
-
-  return response.data;
+  return requestAction(
+    z,
+    bundle,
+    'create_task',
+    [
+      'wsid',
+      'project_id',
+      'title',
+      'description',
+    ]
+  );
 };
 
 module.exports = {

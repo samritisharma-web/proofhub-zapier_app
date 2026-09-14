@@ -1,5 +1,5 @@
 'use strict';
-
+const handleRateLimit = require('../utils/handleRateLimit');
 const listProjects = async (z, bundle) => {
   const response = await z.request({
     url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/search',
@@ -9,6 +9,8 @@ const listProjects = async (z, bundle) => {
       wsid: bundle.inputData.wsid,
     },
   });
+
+  handleRateLimit(z, response);
 
   const projects =
     response.data.original ||

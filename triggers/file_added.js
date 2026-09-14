@@ -9,7 +9,7 @@ const performSubscribe = async (z, bundle) => {
     url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe',
     method: 'POST',
     body: {
-      event: 'file_added_on_task',
+      event: 'file_added',
       wsid: bundle.inputData.wsid,
       project_id: bundle.inputData.project_id,
       task_id: bundle.inputData.task_id,
