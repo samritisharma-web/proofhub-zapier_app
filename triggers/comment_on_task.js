@@ -35,7 +35,15 @@ const performUnsubscribe = async (z, bundle) => {
 };
 
 const shapeComment = (raw = {}) => {
-  const item = raw.item_json || {};
+  // Ignore null/invalid records
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+
+  const item =
+    raw.item_json && typeof raw.item_json === 'object'
+      ? raw.item_json
+      : {};
 
   const commentId = raw.item_id != null ? raw.item_id : raw.id;
 
@@ -63,7 +71,7 @@ const shapeComment = (raw = {}) => {
           : undefined;
 
   const decodeHtmlToText = (html = '') => {
-    return html
+    return String(html)
       .replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>')
       .replace(/&amp;/g, '&')
@@ -92,19 +100,26 @@ const shapeComment = (raw = {}) => {
       ''
     ),
 
-    wsid: workspaceId != null ? String(workspaceId) : undefined,
+    wsid:
+      workspaceId != null ? String(workspaceId) : undefined,
 
     workspace_id:
       workspaceId != null ? String(workspaceId) : undefined,
 
     project_id:
-      raw.project_id != null ? String(raw.project_id) : undefined,
+      raw.project_id != null
+        ? String(raw.project_id)
+        : undefined,
 
     task_id:
-      taskId != null ? String(taskId) : undefined,
+      taskId != null
+        ? String(taskId)
+        : undefined,
 
     user_id:
-      userId != null ? String(userId) : undefined,
+      userId != null
+        ? String(userId)
+        : undefined,
 
     created_at:
       raw.created_at ||
@@ -115,18 +130,7 @@ const shapeComment = (raw = {}) => {
       raw.updated_at || undefined,
   };
 };
-const perform = async (z, bundle) => {
-  const raw = bundle.cleanedRequest || {};
 
-  z.console.log('===== COMMENT ON TASK =====');
-  z.console.log('Raw comment payload:', raw);
-
-  const shaped = shapeComment(raw);
-
-  z.console.log('Shaped output:', shaped);
-
-  return [shaped];
-};
 
 const performList = async (z, bundle) => {
   const response = await z.request({
@@ -143,11 +147,42 @@ const performList = async (z, bundle) => {
   response.throwForStatus();
 
   const data = response.data;
-  const list = Array.isArray(data) ? data : data.data || [];
 
-  return list.map(shapeComment);
+  const list = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.data)
+      ? data.data
+      : [];
+
+  // Remove null/invalid records before shaping
+  const validComments = list.filter(
+    (comment) => comment && typeof comment === 'object'
+  );
+
+  const shapedComments = validComments
+    .map(shapeComment)
+    .filter(Boolean);
+
+  z.console.log(
+    'COMMENT TEST RECORDS:',
+    JSON.stringify(shapedComments)
+  );
+
+  return shapedComments;
 };
 
+const perform = async (z, bundle) => {
+  const raw = bundle.cleanedRequest || {};
+
+  z.console.log('===== COMMENT ON TASK =====');
+  z.console.log('Raw comment payload:', raw);
+
+  const shaped = shapeComment(raw);
+
+  z.console.log('Shaped output:', shaped);
+
+  return [shaped];
+};
 module.exports = {
   key: 'comment_on_task',
   noun: 'Comment',
@@ -192,15 +227,49 @@ module.exports = {
     performList,
 
     sample: {
-      id: '7805',
-      comment_id: '7805',
-      comment: 'Sample comment',
-      wsid: '4598',
-      project_id: '36290',
-      task_id: '101416',
-      user_id: '3725',
-      action_by: '3725',
-      created_at: '2026-08-26T10:40:00.391329Z',
+      id: '328513794',
+      comment_id: '328513794',
+
+      workspace_id: '243348095377',
+      wsid: '243348095377',
+
+      comment: '<p>g</p>',
+
+      project: {
+        id: '274356102',
+        name: 'zapier testing',
+        color: '#EF4444',
+      },
+
+      project_id: '274356102',
+
+      task: {
+        id: '1346785583',
+        name: 'copying zapier task',
+      },
+
+      task_id: '1346785583',
+
+      attachments: [],
+
+      created_by: {
+        id: '1609227077',
+        first_name: 'Samriti.sharma',
+        last_name: null,
+        email: 'samriti.sharma@sdplabs.com',
+        profile_webp:
+          'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/webp/1609227077_ini_532e3233-e2fd-4243-a4d4-0df3145fc0b3',
+        profile_jpg:
+          'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/jpg/1609227077_ini_532e3233-e2fd-4243-a4d4-0df3145fc0b3',
+      },
+
+      user_id: '1609227077',
+      action_by: '1609227077',
+
+      reactions: [],
+
+      created_at: '2026-09-14T10:44:50Z',
+      updated_at: '2026-09-14T10:44:50Z',
     },
   },
 };

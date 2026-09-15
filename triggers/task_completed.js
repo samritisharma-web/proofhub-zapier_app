@@ -16,11 +16,18 @@ const performSubscribe = async (z, bundle) => {
   });
 
   response.throwForStatus();
+
+  z.console.log(
+    'SUBSCRIBE RESPONSE:',
+    JSON.stringify(response.data)
+  );
+
   return response.data;
 };
 
 const performUnsubscribe = async (z, bundle) => {
-  const subscriptionId = bundle.subscribeData && bundle.subscribeData.id;
+  const subscriptionId =
+    bundle.subscribeData && bundle.subscribeData.id;
 
   if (!subscriptionId) {
     return {};
@@ -32,13 +39,20 @@ const performUnsubscribe = async (z, bundle) => {
   });
 
   response.throwForStatus();
+
   return response.data;
 };
 
 const getItem = (raw = {}) => {
-  return raw.item_json && typeof raw.item_json === 'object'
-    ? raw.item_json
-    : {};
+  if (
+    raw.item_json &&
+    typeof raw.item_json === 'object' &&
+    !Array.isArray(raw.item_json)
+  ) {
+    return raw.item_json;
+  }
+
+  return {};
 };
 
 const isCompleted = (raw = {}) => {
@@ -59,48 +73,136 @@ const isCompleted = (raw = {}) => {
 const shapeTask = (raw = {}) => {
   const item = getItem(raw);
 
-  const rawId = raw.item_id ?? raw.task_id ?? raw.id ?? item.id;
+  const rawId =
+    raw.item_id ??
+    raw.task_id ??
+    raw.id ??
+    item.id;
+
   const completed = isCompleted(raw);
 
   const projectId =
-    raw.project_id ?? item.project_id ?? raw.project_wise_task?.project_id;
+    raw.project_id ??
+    item.project_id ??
+    raw.project_wise_task?.project_id;
 
   const workspaceId =
-    raw.wsid ?? raw.workspace_id ?? item.wsid ?? item.workspace_id;
+    raw.wsid ??
+    raw.workspace_id ??
+    item.wsid ??
+    item.workspace_id;
 
   return {
     ...raw,
     ...item,
 
     id: rawId != null ? String(rawId) : undefined,
-    task_id: rawId != null ? String(rawId) : undefined,
-    name: item.name ?? item.title ?? raw.name ?? raw.title ?? undefined,
-    description: item.description ?? raw.description ?? undefined,
-    wsid: workspaceId != null ? String(workspaceId) : undefined,
-    project_id: projectId != null ? String(projectId) : undefined,
-    status: completed ? 'completed' : raw.status ?? item.status ?? undefined,
+
+    task_id:
+      rawId != null
+        ? String(rawId)
+        : undefined,
+
+    name:
+      item.name ??
+      item.title ??
+      raw.name ??
+      raw.title ??
+      undefined,
+
+    description:
+      item.description ??
+      raw.description ??
+      undefined,
+
+    wsid:
+      workspaceId != null
+        ? String(workspaceId)
+        : undefined,
+
+    project_id:
+      projectId != null
+        ? String(projectId)
+        : undefined,
+
+    status:
+      completed
+        ? 'completed'
+        : raw.status ??
+          item.status ??
+          undefined,
+
     completed_at:
       raw.completed_at ??
       item.completed_at ??
-      (completed ? raw.last_activity_at : undefined),
+      (completed
+        ? raw.last_activity_at
+        : undefined),
+
     updated_at:
-      raw.last_activity_at ?? raw.updated_at ?? item.updated_at ?? undefined,
+      raw.last_activity_at ??
+      raw.updated_at ??
+      item.updated_at ??
+      undefined,
   };
 };
 
 const perform = async (z, bundle) => {
   const raw = bundle.cleanedRequest || {};
 
-  z.console.log('RAW WEBHOOK DATA:', JSON.stringify(raw));
+  z.console.log(
+    'RAW WEBHOOK DATA:',
+    JSON.stringify(raw)
+  );
 
-  return [raw];
+  let payload = raw;
+
+  // { data: [...] }
+  if (
+    Array.isArray(raw.data) &&
+    raw.data.length
+  ) {
+    payload = raw.data[0];
+  }
+
+  // { data: {...} }
+  else if (
+    raw.data &&
+    typeof raw.data === 'object'
+  ) {
+    payload = raw.data;
+  }
+
+  // { item_json: {...} }
+  if (
+    payload.item_json &&
+    typeof payload.item_json === 'object'
+  ) {
+    payload = payload.item_json;
+  }
+
+  const shaped = shapeTask(payload);
+
+  z.console.log(
+    'SHAPED TASK DATA:',
+    JSON.stringify(shaped)
+  );
+
+  return [shaped];
 };
 
 const performList = async (z, bundle) => {
-  const params = { event: 'completed_task' };
+  const params = {
+    event: 'completed_task',
+  };
 
-  if (bundle.inputData.wsid) params.wsid = bundle.inputData.wsid;
-  if (bundle.inputData.project_id) params.project_id = bundle.inputData.project_id;
+  if (bundle.inputData.wsid) {
+    params.wsid = bundle.inputData.wsid;
+  }
+
+  if (bundle.inputData.project_id) {
+    params.project_id = bundle.inputData.project_id;
+  }
 
   const response = await z.request({
     url: `${PROOFHUB_BASE_URL}/zapier/triggers`,
@@ -112,7 +214,13 @@ const performList = async (z, bundle) => {
 
   const data = response.data;
 
+  z.console.log(
+    'TRIGGER LIST RESPONSE:',
+    JSON.stringify(data)
+  );
+
   let list = [];
+
   if (Array.isArray(data)) {
     list = data;
   } else if (Array.isArray(data.data)) {
@@ -121,9 +229,14 @@ const performList = async (z, bundle) => {
     list = data.original;
   }
 
-  const completedTasks = list.filter(isCompleted).map(shapeTask);
+  const completedTasks = list
+    .filter(isCompleted)
+    .map(shapeTask);
 
-  z.console.log('SHAPED COMPLETED TASKS:', JSON.stringify(completedTasks));
+  z.console.log(
+    'COMPLETED TASKS FOR TEST:',
+    JSON.stringify(completedTasks)
+  );
 
   return completedTasks;
 };
@@ -134,7 +247,8 @@ module.exports = {
 
   display: {
     label: 'Task Completed',
-    description: 'Triggers instantly when a task is completed in ProofHub.',
+    description:
+      'Triggers instantly when a task is completed in ProofHub.',
   },
 
   operation: {
@@ -168,7 +282,7 @@ module.exports = {
       id: '112731',
       task_id: '112731',
       workspace_id: 6190,
-      name: 'new task to test zap add task trigger',
+      name: 'Sample completed task',
       description: null,
       priority: 'normal',
       completed: true,
@@ -176,10 +290,6 @@ module.exports = {
       progress: 100,
       created_at: '2026-08-31T07:51:05Z',
       updated_at: '2026-09-03T10:00:00Z',
-      project_wise_task: {
-        project_id: 47171,
-        section_id: 84054,
-      },
       wsid: '6190',
       project_id: '47171',
       status: 'completed',

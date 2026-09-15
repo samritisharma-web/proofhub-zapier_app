@@ -98,24 +98,116 @@ const perform = async (z, bundle) => {
   return [shaped];
 };
 
-const performList = async (z, bundle) => {
-  z.console.log('===== TASK MOVED TO SECTION - performList (no live list endpoint, using sample) =====');
-
-  return [
-    {
-      id: '111591',
-      task_id: '111591',
-      wsid: bundle.inputData.wsid ? String(bundle.inputData.wsid) : '4598',
-      project_id: bundle.inputData.project_id ? String(bundle.inputData.project_id) : '36290',
-      project_name: "Sam's project ws1",
-      section_id: '87132',
-      section_name: 'new section',
-      moved_by_user_id: '3725',
-      moved_by_name: 'Samriti.sharma',
-      moved_by_email: 'samriti.sharma@sdplabs.com',
-      updated_at: new Date().toISOString(),
+const sample = {
+  id: 1225993659,
+  task_id: '28528',
+  workspace_id: 243348095377,
+  name: 'copying zapier task',
+  description: null,
+  start_at: null,
+  due_at: null,
+  estimated_minutes: null,
+  logged_minutes: 0,
+  tags: [],
+  priority: 'normal',
+  task_type: {
+    id: 1477542945,
+    name: 'Task',
+    icon: 'task',
+    color: '#737373',
+  },
+  progress: 0,
+  completed: false,
+  completed_at: null,
+  assignee: null,
+  subtasks_count: 2,
+  comments_count: 0,
+  attachments: [],
+  section: {
+    id: 345920104,
+    name: 'section 1',
+  },
+  project: {
+    id: 274356102,
+    name: 'zapier testing',
+    color: '#EF4444',
+    section: {
+      id: 345920104,
+      name: 'section 1',
+      color: '#737373',
     },
-  ];
+  },
+  collaborators: [
+    {
+      id: 1572220344,
+      first_name: 'Diana',
+      last_name: 'Runte',
+      email: 'chris.phuser@yopmail.com',
+      profile_webp: 'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/webp/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+      profile_jpg: 'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/jpg/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+    },
+  ],
+  creator_info: {
+    creator_type: 'member',
+    created_by: {
+      id: 1572220344,
+      first_name: 'Diana',
+      last_name: 'Runte',
+      email: 'chris.phuser@yopmail.com',
+      profile_webp: 'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/webp/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+      profile_jpg: 'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/jpg/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+    },
+    created_by_email: null,
+  },
+  time_used: false,
+  recurrence_rule: null,
+  rrule_previous_task_id: null,
+  rrule_previous_task_external_id: null,
+  rrule_previous_task_name: null,
+  created_at: '2026-09-08T08:35:07Z',
+  updated_at: '2026-09-14T11:03:02Z',
+  custom_fields: [],
+  last_subtask_level: false,
+  constraint_type: 'asap',
+};
+
+const performList = async (z, bundle) => {
+  z.console.log('===== TASK MOVED TO SECTION - performList =====');
+
+  const { wsid, project_id, section_id } = bundle.inputData;
+
+  // Only attempt a live call when a section has actually been selected —
+  // without it there's no meaningful trigger URL to hit.
+  if (section_id) {
+    try {
+      const response = await z.request({
+        url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers',
+        method: 'GET',
+        params: {
+          event: 'move_to_section',
+          wsid,
+          project_id,
+          section_id,
+        },
+      });
+
+      const results = response.data && response.data.data ? response.data.data : [];
+
+      if (Array.isArray(results) && results.length > 0 && results[0]) {
+        z.console.log('performList: live data returned, using it');
+
+        return results;
+      }
+
+      z.console.log('performList: live call returned empty, falling back to sample');
+    } catch (err) {
+      z.console.log(`performList: live call failed (${err.message}), falling back to sample`);
+    }
+  } else {
+    z.console.log('performList: no section_id provided, using sample');
+  }
+
+  return [sample];
 };
 
 module.exports = {
@@ -161,18 +253,6 @@ module.exports = {
     perform,
     performList,
 
-    sample: {
-      id: '111591',
-      task_id: '111591',
-      wsid: '4598',
-      project_id: '36290',
-      project_name: "Sam's project ws1",
-      section_id: '87132',
-      section_name: 'new section',
-      moved_by_user_id: '3725',
-      moved_by_name: 'Samriti.sharma',
-      moved_by_email: 'samriti.sharma@sdplabs.com',
-      updated_at: '2026-08-26T12:35:32.529513Z',
-    },
+    sample,
   },
 };
