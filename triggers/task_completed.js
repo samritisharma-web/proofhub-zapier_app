@@ -3,6 +3,30 @@
 const PROOFHUB_BASE_URL =
   'https://app.indev2.proofhub.com/oauth/ss_zapier/public';
 
+const handleProofHubError = (z, response) => {
+  const data = response.data || {};
+
+  if (response.status === 422) {
+    const validationMessage =
+      data.errors &&
+      Object.values(data.errors)
+        .flat()
+        .find((message) => message);
+
+    throw new z.errors.Error(
+      validationMessage || data.message || 'Validation failed.',
+      'InvalidRequest'
+    );
+  }
+
+  if (response.status < 200 || response.status >= 300) {
+    throw new z.errors.Error(
+      data.message || 'ProofHub request failed.',
+      'InvalidRequest'
+    );
+  }
+};
+
 const performSubscribe = async (z, bundle) => {
   const response = await z.request({
     url: `${PROOFHUB_BASE_URL}/zapier/triggers/subscribe`,
@@ -13,14 +37,13 @@ const performSubscribe = async (z, bundle) => {
       project_id: bundle.inputData.project_id,
       url: bundle.targetUrl,
     },
+    skipThrowForStatus: true,
   });
 
-  response.throwForStatus();
+  z.console.log('SUBSCRIBE STATUS:', response.status);
+  z.console.log('SUBSCRIBE RESPONSE:', JSON.stringify(response.data));
 
-  z.console.log(
-    'SUBSCRIBE RESPONSE:',
-    JSON.stringify(response.data)
-  );
+  handleProofHubError(z, response);
 
   return response.data;
 };
@@ -36,9 +59,19 @@ const performUnsubscribe = async (z, bundle) => {
   const response = await z.request({
     url: `${PROOFHUB_BASE_URL}/zapier/triggers/subscribe/${subscriptionId}`,
     method: 'DELETE',
+    body: {
+      event: 'completed_task',
+      wsid: bundle.inputData.wsid,
+      project_id: bundle.inputData.project_id,
+      url: bundle.targetUrl,
+    },
+    skipThrowForStatus: true,
   });
 
-  response.throwForStatus();
+  z.console.log('UNSUBSCRIBE STATUS:', response.status);
+  z.console.log('UNSUBSCRIBE RESPONSE:', JSON.stringify(response.data));
+
+  handleProofHubError(z, response);
 
   return response.data;
 };
@@ -84,6 +117,8 @@ const shapeTask = (raw = {}) => {
   const projectId =
     raw.project_id ??
     item.project_id ??
+    raw.project?.id ??
+    item.project?.id ??
     raw.project_wise_task?.project_id;
 
   const workspaceId =
@@ -129,8 +164,8 @@ const shapeTask = (raw = {}) => {
       completed
         ? 'completed'
         : raw.status ??
-          item.status ??
-          undefined,
+        item.status ??
+        undefined,
 
     completed_at:
       raw.completed_at ??
@@ -192,55 +227,27 @@ const perform = async (z, bundle) => {
 };
 
 const performList = async (z, bundle) => {
-  const params = {
-    event: 'completed_task',
-  };
-
-  if (bundle.inputData.wsid) {
-    params.wsid = bundle.inputData.wsid;
-  }
-
-  if (bundle.inputData.project_id) {
-    params.project_id = bundle.inputData.project_id;
-  }
-
   const response = await z.request({
-    url: `${PROOFHUB_BASE_URL}/zapier/triggers`,
+    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/',
     method: 'GET',
-    params,
+    params: {
+      event: 'task_added',
+      wsid: bundle.inputData.wsid,
+      project_id: bundle.inputData.project_id,
+    },
+    skipThrowForStatus: true,
   });
 
-  response.throwForStatus();
+  z.console.log('LIST STATUS:', response.status);
+  z.console.log('LIST RESPONSE:', response.data);
+
+  handleProofHubError(z, response);
 
   const data = response.data;
+  const list = Array.isArray(data) ? data : data.data || data.original || [];
 
-  z.console.log(
-    'TRIGGER LIST RESPONSE:',
-    JSON.stringify(data)
-  );
-
-  let list = [];
-
-  if (Array.isArray(data)) {
-    list = data;
-  } else if (Array.isArray(data.data)) {
-    list = data.data;
-  } else if (Array.isArray(data.original)) {
-    list = data.original;
-  }
-
-  const completedTasks = list
-    .filter(isCompleted)
-    .map(shapeTask);
-
-  z.console.log(
-    'COMPLETED TASKS FOR TEST:',
-    JSON.stringify(completedTasks)
-  );
-
-  return completedTasks;
+  return list.map(shapeTask);
 };
-
 module.exports = {
   key: 'task_completed',
   noun: 'Task',

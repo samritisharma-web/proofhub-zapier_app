@@ -104,6 +104,15 @@ const performList = async (z, bundle) => {
     },
     skipThrowForStatus: true,
   });
+  if (response.status !== 200) {
+    throw new z.errors.Error(
+      response.data?.error_description ||
+      response.data?.error ||
+      'Authentication failed',
+      response.data?.error || 'AuthError',
+      response.status
+    );
+  }
 
   z.console.log('LIST STATUS:', response.status);
   z.console.log('LIST RESPONSE:', response.data);
