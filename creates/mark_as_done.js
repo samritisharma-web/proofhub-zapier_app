@@ -7,6 +7,7 @@ const perform = async (z, bundle) => {
     task_id: bundle.inputData.task_id,
     project_id: bundle.inputData.project_id,
     wsid: bundle.inputData.wsid,
+    
   });
 
   if (!data || typeof data !== 'object') {
@@ -25,7 +26,7 @@ module.exports = {
   noun: 'Task',
 
   display: {
-    label: 'Mark Task as Done',
+    label: 'Mark task as done',
     description: 'Marks an existing task as completed in ProofHub.',
   },
 

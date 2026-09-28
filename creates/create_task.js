@@ -1,19 +1,14 @@
 'use strict';
 
-const { requestAction } = require('../utils/api');
+const { requestAction } = require('../utils/request_action');
 
 const perform = async (z, bundle) => {
-  return requestAction(
-    z,
-    bundle,
-    'create_task',
-    [
-      'wsid',
-      'project_id',
-      'title',
-      'description',
-    ]
-  );
+  return requestAction(z, 'create_task', {
+    wsid: bundle.inputData.wsid,
+    project_id: bundle.inputData.project_id,
+    title: bundle.inputData.title,
+    description: bundle.inputData.description,
+  });
 };
 
 module.exports = {
@@ -21,7 +16,7 @@ module.exports = {
   noun: 'Task',
 
   display: {
-    label: 'Create Task',
+    label: 'Add Task',
     description: 'Create a new task in ProofHub.',
   },
 

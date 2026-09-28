@@ -8,6 +8,7 @@ const perform = async (z, bundle) => {
     wsid: bundle.inputData.wsid,
     project_id: bundle.inputData.project_id,
     section_id: bundle.inputData.section_id,
+    
   });
 
   if (!data || typeof data !== 'object') {
@@ -95,9 +96,9 @@ module.exports = {
         last_name: 'Rana',
         email: 'akshay.rana@sdplabs.com',
         profile_webp:
-          'https://app.indev2.proofhub.com/oauth/ss_zapier/public/assets/user/profile/webp/630080953_dc80f5de-2718-4781-bd7e-0483563e35fd',
+          'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public/assets/user/profile/webp/630080953_dc80f5de-2718-4781-bd7e-0483563e35fd',
         profile_jpg:
-          'https://app.indev2.proofhub.com/oauth/ss_zapier/public/assets/user/profile/jpg/630080953_dc80f5de-2718-4781-bd7e-0483563e35fd',
+          'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public/assets/user/profile/jpg/630080953_dc80f5de-2718-4781-bd7e-0483563e35fd',
       },
 
       subtasks_count: 7,
@@ -127,9 +128,9 @@ module.exports = {
           last_name: 'Rana',
           email: 'akshay.rana@sdplabs.com',
           profile_webp:
-            'https://app.indev2.proofhub.com/oauth/ss_zapier/public/assets/user/profile/webp/630080953_dc80f5de-2718-4781-bd7e-0483563e35fd',
+            'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public/assets/user/profile/webp/630080953_dc80f5de-2718-4781-bd7e-0483563e35fd',
           profile_jpg:
-            'https://app.indev2.proofhub.com/oauth/ss_zapier/public/assets/user/profile/jpg/630080953_dc80f5de-2718-4781-bd7e-0483563e35fd',
+            'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public/assets/user/profile/jpg/630080953_dc80f5de-2718-4781-bd7e-0483563e35fd',
         },
         {
           id: 1572220344,
@@ -137,9 +138,9 @@ module.exports = {
           last_name: 'Runte',
           email: 'chris.phuser@yopmail.com',
           profile_webp:
-            'https://app.indev2.proofhub.com/oauth/ss_zapier/public/assets/user/profile/webp/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+            'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public/assets/user/profile/webp/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
           profile_jpg:
-            'https://app.indev2.proofhub.com/oauth/ss_zapier/public/assets/user/profile/jpg/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+            'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public/assets/user/profile/jpg/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
         },
       ],
 
@@ -151,9 +152,9 @@ module.exports = {
           last_name: 'Runte',
           email: 'chris.phuser@yopmail.com',
           profile_webp:
-            'https://app.indev2.proofhub.com/oauth/ss_zapier/public/assets/user/profile/webp/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+            'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public/assets/user/profile/webp/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
           profile_jpg:
-            'https://app.indev2.proofhub.com/oauth/ss_zapier/public/assets/user/profile/jpg/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+            'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public/assets/user/profile/jpg/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
         },
         created_by_email: null,
       },

@@ -1,4 +1,10 @@
 'use strict';
+const {
+  cleanHtmlDescription,
+} = require('../utils/helpers/sanitize');
+const { BASE_URL } = require('../config');
+
+
 
 const performSubscribe = async (z, bundle) => {
   z.console.log('===== SUBSCRIBE CALLED (updated_task) =====');
@@ -6,7 +12,7 @@ const performSubscribe = async (z, bundle) => {
   z.console.log('TARGET URL:', bundle.targetUrl);
 
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe',
+    url: `${BASE_URL}/zapier/triggers/subscribe`,
     method: 'POST',
     body: {
       event: 'updated_task',
@@ -27,7 +33,7 @@ const performUnsubscribe = async (z, bundle) => {
   const subscriptionId = bundle.subscribeData.id;
 
   const response = await z.request({
-    url: `https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe/${subscriptionId}`,
+    url: `${BASE_URL}/zapier/triggers/subscribe/${subscriptionId}`,
     method: 'DELETE',
   });
 
@@ -36,23 +42,39 @@ const performUnsubscribe = async (z, bundle) => {
 };
 
 const shapeTask = (task = {}) => {
-  const item = task.item_json && typeof task.item_json === 'object' ? task.item_json : {};
+  const item =
+    task.item_json && typeof task.item_json === 'object'
+      ? task.item_json
+      : {};
 
   const rawId = task.item_id != null ? task.item_id : task.id;
   const rawWsid = task.wsid != null ? task.wsid : task.ws_id;
-  const updatedAt = task.last_activity_at || task.updated_at || Date.now();
+  const updatedAt =
+    task.last_activity_at ||
+    task.updated_at ||
+    Date.now();
 
   return {
     ...task,
     ...item,
 
-
     id: rawId != null ? `${rawId}-${updatedAt}` : undefined,
     task_id: rawId != null ? String(rawId) : undefined,
-    name: item.name || (rawId != null ? `Task #${rawId}` : undefined),
-    description: item.description ?? task.description ?? undefined,
+
+    name:
+      item.name ||
+      (rawId != null ? `Task #${rawId}` : undefined),
+
+    description: cleanHtmlDescription(raw.description),
+
+
     wsid: rawWsid != null ? String(rawWsid) : undefined,
-    project_id: task.project_id != null ? String(task.project_id) : undefined,
+
+    project_id:
+      task.project_id != null
+        ? String(task.project_id)
+        : undefined,
+
     updated_at: updatedAt,
   };
 };
@@ -72,7 +94,7 @@ const perform = async (z, bundle) => {
 
 const performList = async (z, bundle) => {
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers',
+  url: `${BASE_URL}/zapier/triggers`,
     method: 'GET',
     params: {
       event: 'updated_task',

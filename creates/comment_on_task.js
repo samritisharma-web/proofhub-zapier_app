@@ -1,29 +1,29 @@
 'use strict';
 
-const { requestAction } = require('../utils/request_action');
+  const { requestAction } = require('../utils/request_action');
 
-const perform = async (z, bundle) => {
-  const data = await requestAction(z, 'comment_on_task', {
-    wsid: bundle.inputData.wsid,
-    project_id: bundle.inputData.project_id,
-    task_id: bundle.inputData.task_id,
-    comment: bundle.inputData.comment,
-  });
+  const perform = async (z, bundle) => {
+    const data = await requestAction(z, 'comment_on_task', {
+      wsid: bundle.inputData.wsid,
+      project_id: bundle.inputData.project_id,
+      task_id: bundle.inputData.task_id,
+      comment: bundle.inputData.comment,
+    });
 
-  return {
-    id: `comment-${Date.now()}`,
-    status: data.status,
-    message: data.message,
-    task_id: bundle.inputData.task_id,
+    return {
+      id: `comment-${Date.now()}`,
+      // status: data.status,
+      message: data.message,
+      task_id: bundle.inputData.task_id,
+    };
   };
-};
 
 module.exports = {
   key: 'comment_on_task',
   noun: 'Comment',
 
   display: {
-    label: 'Add Comment on Task',
+    label: 'Comment added on task',
     description: 'Adds a comment to an existing ProofHub task.',
   },
 

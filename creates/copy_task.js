@@ -19,11 +19,17 @@ const perform = async (z, bundle) => {
     include_estimated_time: bundle.inputData.include_estimated_time,
   });
 
-  return {
-    id: `pending-${Date.now()}`,
-    status: data?.status || 'accepted',
-    message: data.message,
-  };
+  
+  if (!data || typeof data !== 'object') {
+    throw new z.errors.Error(
+      'Invalid response received while moving the task to section.'
+    );
+  }
+
+  // Return the actual ProofHub task response.
+  // This is dynamic and will be available to subsequent Zap steps.
+  return data;
+  
 };
 
 module.exports = {

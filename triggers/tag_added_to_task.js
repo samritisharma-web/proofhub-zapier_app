@@ -1,4 +1,5 @@
 'use strict';
+const { BASE_URL } = require('../config');
 
 const performSubscribe = async (z, bundle) => {
   z.console.log('===== TAG ADDED TO TASK SUBSCRIBE CALLED =====');
@@ -6,7 +7,7 @@ const performSubscribe = async (z, bundle) => {
   z.console.log('TARGET URL:', bundle.targetUrl);
 
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe',
+    url: `${BASE_URL}/zapier/triggers/subscribe`,
     method: 'POST',
     body: {
       event: 'tag_added_to_task',
@@ -30,7 +31,7 @@ const performUnsubscribe = async (z, bundle) => {
   z.console.log('===== TAG ADDED TO TASK UNSUBSCRIBE =====', subscriptionId);
 
   const response = await z.request({
-    url: `https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe/${subscriptionId}`,
+    url: `${BASE_URL}/zapier/triggers/subscribe/${subscriptionId}`,
     method: 'DELETE',
   });
 
@@ -82,7 +83,7 @@ const perform = async (z, bundle) => {
 
 const performList = async (z, bundle) => {
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers',
+    url: `${BASE_URL}/zapier/triggers`,
     method: 'GET',
     params: {
       event: 'tag_added_to_task',

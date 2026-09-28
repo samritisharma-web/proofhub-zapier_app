@@ -1,4 +1,5 @@
 'use strict';
+const { BASE_URL } = require('../config');
 
 const performSubscribe = async (z, bundle) => {
   z.console.log('===== FILE ADDED SUBSCRIBE CALLED =====');
@@ -6,10 +7,10 @@ const performSubscribe = async (z, bundle) => {
   z.console.log('TARGET URL:', bundle.targetUrl);
 
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe',
+    url: `${BASE_URL}/zapier/triggers/subscribe`,
     method: 'POST',
     body: {
-      event: 'file_added',
+      event: 'file_added_on_task',
       wsid: bundle.inputData.wsid,
       project_id: bundle.inputData.project_id,
       task_id: bundle.inputData.task_id,
@@ -28,7 +29,7 @@ const performUnsubscribe = async (z, bundle) => {
   z.console.log('===== FILE ADDED UNSUBSCRIBE =====', subscriptionId);
 
   const response = await z.request({
-    url: `https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe/${subscriptionId}`,
+    url: `${BASE_URL}/zapier/triggers/subscribe/${subscriptionId}`,
     method: 'DELETE',
   });
 
@@ -122,7 +123,7 @@ const perform = async (z, bundle) => {
 
 const performList = async (z, bundle) => {
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers',
+    url: `${BASE_URL}/zapier/triggers`,
     method: 'GET',
     params: {
       event: 'file_added_on_task',
@@ -154,7 +155,7 @@ module.exports = {
   noun: 'File',
 
   display: {
-    label: 'File Added',
+    label: 'File added on task',
     description: 'Triggers instantly when a file is added in ProofHub.',
   },
 
@@ -199,7 +200,7 @@ module.exports = {
       wsid: '4598',
       project_id: '36290',
       task_id: '111596',
-      url: 'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/workspaces/609755230109/projects/1584647302/tasks/1509011008/attachments/1688180597/v/672770336',
+      url: 'https://app.indev2.proofhub.com/v5/ph_fixes_backend_stage/public/assets/workspaces/609755230109/projects/1584647302/tasks/1509011008/attachments/1688180597/v/672770336',
       created_at: '2026-08-26T11:11:25.538684Z',
     },
   },

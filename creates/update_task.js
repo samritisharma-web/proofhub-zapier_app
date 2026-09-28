@@ -9,14 +9,15 @@ const perform = async (z, bundle) => {
     task_id: bundle.inputData.task_id,
     title: bundle.inputData.title,
     description: bundle.inputData.description,
-    completed: bundle.inputData.completed,
+    // completed: bundle.inputData.completed,
     assignee_id: bundle.inputData.assignee_id,
     due_date_type: bundle.inputData.due_date_type,
     due_at: bundle.inputData.due_at,
     start_at: bundle.inputData.start_at,
     followers: bundle.inputData.followers,
-    tags: bundle.inputData.tags,
+    // tags: bundle.inputData.tags,
     rich_text: bundle.inputData.rich_text,
+    
   });
 
   if (!data || typeof data !== 'object') {
@@ -64,12 +65,12 @@ module.exports = {
         required: true,
         dynamic: 'tasksList.id.name',
       },
-      {
-        key: 'completed',
-        label: 'Mark as Complete',
-        type: 'boolean',
-        required: false,
-      },
+      // {
+      //   key: 'completed',
+      //   label: 'Mark as Complete',
+      //   type: 'boolean',
+      //   required: false,
+      // },
       {
         key: 'title',
         label: 'Task Name',
@@ -99,14 +100,14 @@ module.exports = {
         helpText:
           'Enter the start date and time, for example: 2026-08-20 15:30',
       },
-      {
-        key: 'tags',
-        label: 'Tags',
-        type: 'string',
-        list: true,
-        required: false,
-        dynamic: 'tagsList.id.name',
-      },
+      // {
+      //   key: 'tags',
+      //   label: 'Tags',
+      //   type: 'string',
+      //   list: true,
+      //   required: false,
+      //   dynamic: 'tagsList.id.name',
+      // },
       {
         key: 'description',
         label: 'Description',
@@ -126,7 +127,7 @@ module.exports = {
       due_at: null,
       estimated_minutes: null,
       logged_minutes: 0,
-      tags: [],
+      // tags: [],
       priority: 'normal',
       task_type: {
         id: 1477542945,
@@ -135,7 +136,7 @@ module.exports = {
         color: '#737373',
       },
       progress: 0,
-      completed: false,
+      // completed: false,
       completed_at: null,
       assignee: {
         id: 630080953,

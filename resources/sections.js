@@ -1,5 +1,7 @@
 'use strict';
 const handleRateLimit = require('../utils/handleRateLimit');
+const { BASE_URL } = require('../config');
+
 const listSections = async (z, bundle) => {
   z.console.log(
     'SECTION INPUT:',
@@ -7,7 +9,7 @@ const listSections = async (z, bundle) => {
   );
 
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/search',
+    url: `${BASE_URL}/zapier/search`,
     method: 'GET',
     params: {
       type: 'sections',

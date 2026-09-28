@@ -7,6 +7,7 @@ const perform = async (z, bundle) => {
     wsid: bundle.inputData.wsid,
     project_id: bundle.inputData.project_id,
     approval_status: bundle.inputData.approval_status,
+    
   });
 
   return {
@@ -21,7 +22,7 @@ module.exports = {
   key: 'mark_as_approved',
   noun: 'Task',
   display: {
-    label: 'Mark Task as Approved',
+    label: 'Mark task as approved',
     description: 'Updates the approval status of a task in ProofHub.',
   },
   operation: {

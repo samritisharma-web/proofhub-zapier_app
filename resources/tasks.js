@@ -1,8 +1,10 @@
 'use strict';
 const handleRateLimit = require('../utils/handleRateLimit');
+const { BASE_URL } = require('../config');
+
 const listTasks = async (z, bundle) => {
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/search',
+    url: `${BASE_URL}/zapier/search`,
     method: 'GET',
     params: {
       type: 'tasks',

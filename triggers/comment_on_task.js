@@ -1,4 +1,5 @@
 'use strict';
+const { BASE_URL } = require('../config');
 
 const performSubscribe = async (z, bundle) => {
   z.console.log('===== SUBSCRIBE CALLED (comment_on_task) =====');
@@ -6,13 +7,13 @@ const performSubscribe = async (z, bundle) => {
   z.console.log('TARGET URL:', bundle.targetUrl);
 
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe',
+    url: `${BASE_URL}/zapier/triggers/subscribe`,
     method: 'POST',
     body: {
       event: 'comment_on_task',
       wsid: bundle.inputData.wsid,
       project_id: bundle.inputData.project_id,
-      task_id: bundle.inputData.task_id,
+      // task_id: bundle.inputData.task_id,
       url: bundle.targetUrl,
     },
   });
@@ -26,7 +27,7 @@ const performUnsubscribe = async (z, bundle) => {
   const subscriptionId = bundle.subscribeData.id;
 
   const response = await z.request({
-    url: `https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe/${subscriptionId}`,
+    url: `${BASE_URL}/zapier/triggers/subscribe/${subscriptionId}`,
     method: 'DELETE',
   });
 
@@ -52,13 +53,6 @@ const shapeComment = (raw = {}) => {
       ? raw.wsid
       : raw.workspace_id != null
         ? raw.workspace_id
-        : undefined;
-
-  const taskId =
-    raw.task_id != null
-      ? raw.task_id
-      : raw.task?.id != null
-        ? raw.task.id
         : undefined;
 
   const userId =
@@ -111,10 +105,10 @@ const shapeComment = (raw = {}) => {
         ? String(raw.project_id)
         : undefined,
 
-    task_id:
-      taskId != null
-        ? String(taskId)
-        : undefined,
+    // task_id:
+    //   taskId != null
+    //     ? String(taskId)
+    //     : undefined,
 
     user_id:
       userId != null
@@ -134,17 +128,28 @@ const shapeComment = (raw = {}) => {
 
 const performList = async (z, bundle) => {
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers',
+    url: `${BASE_URL}/zapier/triggers`,
     method: 'GET',
     params: {
       event: 'comment_on_task',
       wsid: bundle.inputData.wsid,
       project_id: bundle.inputData.project_id,
-      task_id: bundle.inputData.task_id,
+      // task_id: bundle.inputData.task_id,
     },
+    followRedirect: false,
+    skipThrowForStatus: true,
   });
 
   response.throwForStatus();
+
+
+  if (response.status === 302) {
+    throw new z.errors.Error(
+      'Please reconnect your ProofHub account.',
+      'AuthenticationError',
+      401
+    );
+  }
 
   const data = response.data;
 
@@ -188,7 +193,7 @@ module.exports = {
   noun: 'Comment',
 
   display: {
-    label: 'Comment on Task',
+    label: 'Comment added on task',
     description: 'Triggers instantly when a comment is added to a task in ProofHub.',
   },
 
@@ -212,13 +217,13 @@ module.exports = {
         dynamic: 'ProjectsList.id.name',
         altersDynamicFields: true,
       },
-      {
-        key: 'task_id',
-        label: 'Task',
-        type: 'string',
-        required: false,
-        dynamic: 'tasksList.id.name',
-      },
+      // {
+      //   key: 'task_id',
+      //   label: 'Task',
+      //   type: 'string',
+      //   required: true,
+      //   dynamic: 'tasksList.id.name',
+      // },
     ],
 
     performSubscribe,
@@ -258,9 +263,9 @@ module.exports = {
         last_name: null,
         email: 'samriti.sharma@sdplabs.com',
         profile_webp:
-          'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/webp/1609227077_ini_532e3233-e2fd-4243-a4d4-0df3145fc0b3',
+          'https://app.indev2.proofhub.com/v5/ph_fixes_backend_stage/public/assets/user/profile/webp/1609227077_ini_532e3233-e2fd-4243-a4d4-0df3145fc0b3',
         profile_jpg:
-          'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/jpg/1609227077_ini_532e3233-e2fd-4243-a4d4-0df3145fc0b3',
+          'https://app.indev2.proofhub.com/v5/ph_fixes_backend_stage/public/assets/user/profile/jpg/1609227077_ini_532e3233-e2fd-4243-a4d4-0df3145fc0b3',
       },
 
       user_id: '1609227077',

@@ -23,13 +23,25 @@ const commentAddedTrigger = require('./triggers/comment_on_task');
 const taskMovedToSection = require('./triggers/task_moved_to_section');
 const tagAddedToTask = require('./triggers/tag_added_to_task');
 
+const addZapHeaders = (request, z, bundle) => {
+  request.headers = request.headers || {};
+  request.headers['X-Source'] = 'zapier-action';
+
+  const zapId = bundle.meta && bundle.meta.zap && bundle.meta.zap.id;
+  if (zapId) {
+    request.headers['X-Zap-Id'] = String(zapId);
+  }
+  return request;
+};
+
+
 module.exports = {
   version: require('./package.json').version,
   platformVersion: require('zapier-platform-core').version,
 
   authentication,
 
-  beforeRequest: [includeBearerToken],
+  beforeRequest: [includeBearerToken, addZapHeaders],
   afterResponse: [...afters],
 
   triggers: {

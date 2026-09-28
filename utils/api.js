@@ -1,7 +1,7 @@
 'use strict';
 
 const API_BASE_URL =
-  'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier';
+  'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public/zapier';
 
 const request = async (z, endpoint, body) => {
   const response = await z.request({

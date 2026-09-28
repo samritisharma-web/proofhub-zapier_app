@@ -1,4 +1,8 @@
 'use strict';
+const {
+  cleanHtmlDescription,
+} = require('../utils/helpers/sanitize');
+const { BASE_URL } = require('../config');
 
 const performSubscribe = async (z, bundle) => {
   z.console.log('===== SUBSCRIBE CALLED (move_to_section) =====');
@@ -6,7 +10,7 @@ const performSubscribe = async (z, bundle) => {
   z.console.log('TARGET URL:', bundle.targetUrl);
 
   const response = await z.request({
-    url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe',
+    url: `${BASE_URL}/zapier/triggers/subscribe`,
     method: 'POST',
     body: {
       event: 'move_to_section',
@@ -28,7 +32,7 @@ const performUnsubscribe = async (z, bundle) => {
   z.console.log('===== TASK MOVED TO SECTION UNSUBSCRIBE =====', subscriptionId);
 
   const response = await z.request({
-    url: `https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers/subscribe/${subscriptionId}`,
+    url: `${BASE_URL}/zapier/triggers/subscribe/${subscriptionId}`,
     method: 'DELETE',
   });
 
@@ -53,7 +57,6 @@ const shapeTask = (raw = {}) => {
         ? String(raw.task_id)
         : undefined,
 
-    // Keep both workspace_id and wsid
     workspace_id:
       raw.workspace_id != null
         ? String(raw.workspace_id)
@@ -79,6 +82,8 @@ const shapeTask = (raw = {}) => {
 
     section_name:
       section.name || undefined,
+
+    description: cleanHtmlDescription(raw.description),
 
     updated_at:
       raw.updated_at || undefined,
@@ -143,8 +148,8 @@ const sample = {
       first_name: 'Diana',
       last_name: 'Runte',
       email: 'chris.phuser@yopmail.com',
-      profile_webp: 'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/webp/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
-      profile_jpg: 'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/jpg/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+      profile_webp: 'https://app.indev2.proofhub.com/v5/ph_fixes_backend_stage/public/assets/user/profile/webp/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+      profile_jpg: 'https://app.indev2.proofhub.com/v5/ph_fixes_backend_stage/public/assets/user/profile/jpg/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
     },
   ],
   creator_info: {
@@ -154,8 +159,8 @@ const sample = {
       first_name: 'Diana',
       last_name: 'Runte',
       email: 'chris.phuser@yopmail.com',
-      profile_webp: 'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/webp/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
-      profile_jpg: 'https://app.indev2.proofhub.com/v5/ss_zapier/public/assets/user/profile/jpg/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+      profile_webp: 'https://app.indev2.proofhub.com/v5/ph_fixes_backend_stage/public/assets/user/profile/webp/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
+      profile_jpg: 'https://app.indev2.proofhub.com/v5/ph_fixes_backend_stage/public/assets/user/profile/jpg/1572220344_62a76106-383c-4737-a85b-869d62fa494b',
     },
     created_by_email: null,
   },
@@ -181,7 +186,7 @@ const performList = async (z, bundle) => {
   if (section_id) {
     try {
       const response = await z.request({
-        url: 'https://app.indev2.proofhub.com/oauth/ss_zapier/public/zapier/triggers',
+        url: `${BASE_URL}/zapier/triggers`,
         method: 'GET',
         params: {
           event: 'move_to_section',
