@@ -1,7 +1,6 @@
 'use strict';
 
-const PROOFHUB_BASE_URL =
-  'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public';
+const { PROOFHUB_BASE_URL } = require('../../config');
 
 const handleProofHubError = (z, response) => {
   const data = response.data || {};

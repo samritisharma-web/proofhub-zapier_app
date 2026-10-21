@@ -41,7 +41,7 @@ describe('OAuth2 Authentication', () => {
       );
 
       expect(authorizeUrl).toBe(
-        `https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public/oauth/zapier/connect-to-zapier?redirect_uri=${encodeURIComponent(
+        `https://app.indev2.proofhub.com/oauth/master/public/oauth/zapier/connect-to-zapier?redirect_uri=${encodeURIComponent(
             redirect_uri: '{{bundle.inputData.redirect_uri}}', 
         )}&state=4444`
       );

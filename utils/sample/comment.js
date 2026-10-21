@@ -1,5 +1,5 @@
 'use strict';
-const { BASE_URL } = require('../config');
+const { BASE_URL } = require('../../config');
 
 const performSubscribe = async (z, bundle) => {
   z.console.log('===== SUBSCRIBE CALLED (updated_task) =====');

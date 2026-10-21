@@ -1,8 +1,6 @@
 'use strict';
 
-const BASE_URL =
-  'https://app.indev2.proofhub.com/oauth/ph_fixes_backend_stage/public';
-
+const { BASE_URL } = require('./config');
 const TOKEN_URL = `${BASE_URL}/zapier/oauth/token-exchange`;
 const AUTHORIZE_URL = `${BASE_URL}/zapier/oauth/connect-to-zapier`;
 const ME_URL = `${BASE_URL}/zapier/me`;
@@ -163,7 +161,7 @@ const refreshAccessToken = async (z, bundle) => {
       retryAfter
     );
   }
-  if (status === 400 ) {
+  if (status === 400) {
     throw new z.errors.RefreshAuthError(
       'Entered data is wrong please check and try again.',
       'ValidationError',
@@ -257,12 +255,8 @@ const test = async (z, bundle) => {
       retryAfter
     );
   }
-  if (status === 302) {
-
-    throw new z.errors.ThrottledError(
-      'Please reconnect your ProofHub account.',
-      retryAfter
-    );
+  if (status === 302 || status === 401) {
+    throw new z.errors.RefreshAuthError('Access token expired.');
   }
 
 
@@ -304,13 +298,11 @@ const test = async (z, bundle) => {
  * Add Bearer token to API requests
  */
 const includeBearerToken = (request, z, bundle) => {
+  request.headers = request.headers || {};
+  request.headers.Accept = 'application/json';
   if (bundle.authData?.access_token) {
-    request.headers = request.headers || {};
-
-    request.headers.Authorization =
-      `Bearer ${bundle.authData.access_token}`;
+    request.headers.Authorization = `Bearer ${bundle.authData.access_token}`;
   }
-
   return request;
 };
 

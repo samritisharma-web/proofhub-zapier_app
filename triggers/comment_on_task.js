@@ -263,9 +263,9 @@ module.exports = {
         last_name: null,
         email: 'samriti.sharma@sdplabs.com',
         profile_webp:
-          'https://app.indev2.proofhub.com/v5/ph_fixes_backend_stage/public/assets/user/profile/webp/1609227077_ini_532e3233-e2fd-4243-a4d4-0df3145fc0b3',
+          'https://app.indev2.proofhub.com/v5/master/public/assets/user/profile/webp/1609227077_ini_532e3233-e2fd-4243-a4d4-0df3145fc0b3',
         profile_jpg:
-          'https://app.indev2.proofhub.com/v5/ph_fixes_backend_stage/public/assets/user/profile/jpg/1609227077_ini_532e3233-e2fd-4243-a4d4-0df3145fc0b3',
+          'https://app.indev2.proofhub.com/v5/master/public/assets/user/profile/jpg/1609227077_ini_532e3233-e2fd-4243-a4d4-0df3145fc0b3',
       },
 
       user_id: '1609227077',

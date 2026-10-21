@@ -6,6 +6,7 @@
     "test": "jest --testTimeout 10000"
   },
   "dependencies": {
+    "dotenv": "^18.0.6",
     "zapier-platform-core": "19.1.0"
   },
   "devDependencies": {
