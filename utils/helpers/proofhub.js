@@ -1,6 +1,6 @@
 'use strict';
 
-const { PROOFHUB_BASE_URL } = require('../../config');
+const { BASE_URL: PROOFHUB_BASE_URL } = require('../../config');
 
 const handleProofHubError = (z, response) => {
   const data = response.data || {};
@@ -79,12 +79,17 @@ const unsubscribe = async (z, bundle) => {
 };
 
 const getTriggerList = async (z, bundle, event) => {
+  z.console.log('PROOFHUB_BASE_URL:', PROOFHUB_BASE_URL);
+  z.console.log(
+    'TRIGGER URL:',
+    `${PROOFHUB_BASE_URL}/zapier/triggers`
+  );
   const response = await z.request({
     url: `${PROOFHUB_BASE_URL}/zapier/triggers`,
     method: 'GET',
-     headers: {
-        Accept: 'application/json',
-      },
+    headers: {
+      Accept: 'application/json',
+    },
     params: {
       event,
       wsid: bundle.inputData.wsid,
